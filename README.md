@@ -154,16 +154,16 @@ Each uploaded image passes through **8 single-purpose visual stages**, displayed
 
 ## Crack Geometry & Severity Rules
 
-For **any uploaded image** of size $H \times W$ where a crack is confirmed (`crack_detected = True`), all physical metrics are computed directly from its cleaned binary mask $M \in \{0, 255\}^{H \times W}$ inside `measure_crack_geometry()` (`src/preprocessing/image_preprocessing.py`):
+For **any uploaded image** of size $H \times W$ where a crack is confirmed (`crack_detected = True`), all physical metrics are computed directly from its cleaned binary mask $M \in \lbrace 0, 255 \rbrace^{H \times W}$ inside `measure_crack_geometry()` (`src/preprocessing/image_preprocessing.py`):
 
 | Measurement | General Formula / Computation (Any Input Image) | What It Represents |
 | :--- | :--- | :--- |
-| **Crack Area ($\text{px}^2$ & $\%$)** | $\text{Area}_{\text{px}} = \sum (M > 0)$ <br> $\text{Area}_{\%} = \frac{\text{Area}_{\text{px}}}{H \times W} \times 100$ | Total damaged pixel footprint and percentage of the concrete surface covered by cracks. |
-| **Crack Length ($\text{px}$)** | $S = \text{skeletonize}(M > 0)$ <br> $\text{Length}_{\text{px}} = \sum S$ | Thins the crack mask to a 1-pixel centerline (medial axis) and sums its pixels — length independent of thickness. |
-| **Avg & Max Width ($\text{px}$)** | $D = \text{EDT}(M > 0)$ *(distance to nearest edge)* <br> $\text{AvgWidth} = 2 \cdot \text{mean}(D[S])$ <br> $\text{MaxWidth} = 2 \cdot \max(D[S])$ | Samples half-widths (radii) along the skeleton using Euclidean Distance Transform and doubles them to get full crack widths. |
+| **Crack Area ($\text{px}^2$ & %)** | $\text{Area} = \sum (M > 0)$ <br> $\text{Coverage} = \frac{\text{Area}}{H \times W} \times 100$ | Total damaged pixel footprint (`area_px`) and percentage (`area_pct`) of the concrete surface covered by cracks. |
+| **Crack Length (px)** | $S = \text{skeletonize}(M > 0)$ <br> $L = \sum S$ | Thins the crack mask to a 1-pixel centerline (medial axis) and sums its pixels — length independent of thickness. |
+| **Avg & Max Width (px)** | $D = \text{EDT}(M > 0)$ *(distance to nearest edge)* <br> $\text{AvgWidth} = 2 \cdot \text{mean}(D[S])$ <br> $\text{MaxWidth} = 2 \cdot \max(D[S])$ | Samples half-widths (radii) along the skeleton using Euclidean Distance Transform and doubles them to get full crack widths. |
 | **Crack Segments** | $\max(K - 1, 1)$, where $K = \text{connectedComponents}(M)$ | Counts distinct disconnected crack branches / clusters present in the image. |
 | **Orientation ($^\circ$ & Class)** | Covariance Matrix of crack coordinates $(x_i, y_i)$ → principal eigenvector angle $\theta \in [0^\circ, 180^\circ)$ | Classifies crack alignment: **Horizontal** ($\theta \le 22.5^\circ$ or $\ge 157.5^\circ$), **Vertical** ($67.5^\circ \le \theta \le 112.5^\circ$), or **Diagonal** (otherwise). |
-| **Tortuosity Index** | $\max\left(1.0,\ \frac{\text{Length}_{\text{px}}}{\sqrt{(x_{\max}-x_{\min})^2 + (y_{\max}-y_{\min})^2}}\right)$ | Measures how curved or jagged the crack path is (`1.00` = perfectly straight line; higher = more winding). |
+| **Tortuosity Index** | $\max\left(1.0, \frac{L}{\sqrt{(\Delta x)^2 + (\Delta y)^2}}\right)$ | Ratio of skeleton length $L$ to straight bounding span $\sqrt{(\Delta x)^2 + (\Delta y)^2}$ (`1.00` = perfectly straight; higher = more winding). |
 
 *(If `crack_detected = False` or the mask is empty, every metric resets to `0`, orientation becomes `--`, and severity becomes `None`.)*
 
