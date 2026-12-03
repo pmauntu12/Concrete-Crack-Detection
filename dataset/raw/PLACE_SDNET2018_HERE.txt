@@ -1,0 +1,15 @@
+Place your extracted SDNET2018 folders (D, P, W) inside dataset/raw/SDNET2018/:
+
+dataset/raw/SDNET2018/
+  D/
+    CD/
+    UD/
+  P/
+    PC/
+    PU/
+  W/
+    WC/
+    WU/
+
+If you want to test the whole pipeline before downloading the 516 MB dataset, double-click run_demo.bat or run:
+  python scripts/prepare_dataset.py --demo
