@@ -1,4 +1,4 @@
-# Concrete Crack Detection
+# Concrete Crack Detection 
 
 > **Hybrid Digital Image Processing (DIP) + ResNet-18 + RBF SVM System** for automated concrete crack detection, multi-stage visual inspection, physical crack geometry quantification, and structural severity assessment.
 
